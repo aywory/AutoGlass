@@ -27,8 +27,14 @@ public class GlassCatalogService {
     public List<GlassView> search(String query) {
         String search = clean(query);
         return glasses
-            .findByNameContainingIgnoreCaseOrEuroCodeContainingIgnoreCaseOrderById(search, search)
+            .findByNameContainingIgnoreCaseOrEuroCodeContainingIgnoreCaseOrderById(search, search, GlassCard.class)
             .stream().map(GlassView::from).toList();
+    }
+
+    public List<CatalogReportRow> reportRows(String query) {
+        String search = clean(query);
+        return glasses.findByNameContainingIgnoreCaseOrEuroCodeContainingIgnoreCaseOrderById(
+            search, search, CatalogReportRow.class);
     }
 
     public GlassView find(long id) {
