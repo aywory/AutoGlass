@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Просмотр карточки')}">Просмотр</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+</head>
+<body>
+<header th:replace="~{layout :: topbar(true)}"></header>
+<div class="admin">
+    <aside th:replace="~{layout :: sidebar}"></aside>
+    <main>
+        <div class="breadcrumbs"><a th:href="@{/catalog}">Каталог</a> / Просмотр</div>
+        <h1 th:text="${card.name}">Автостекло</h1>
+        <p th:if="${error}" class="errors" role="alert" th:text="${error}"></p>
+        <div class="panel details">
+            <dl>
+                <dt>Еврокод</dt><dd th:text="${card.euroCode}"></dd>
+                <dt>Производитель</dt><dd th:text="${card.manufacturer}"></dd>
+                <dt>Тип стекла</dt><dd th:text="${card.glassType}"></dd>
+                <dt>Расположение</dt><dd th:text="${card.location}"></dd>
+                <dt>Комплектация</dt><dd th:text="${card.configuration}"></dd>
+                <dt>Цена, ₽</dt><dd th:text="${#numbers.formatDecimal(card.price,1,'WHITESPACE',2,'COMMA')}"></dd>
+                <dt>Поставщик</dt><dd th:text="${card.supplierName}"></dd>
+                <dt>Статус</dt><dd th:text="${card.published} ? 'Опубликована' : 'Не опубликована'"></dd>
+                <dt>Совместимые модели</dt>
+                <dd><ul><li th:each="model : ${card.compatibleModels}" th:text="${model}"></li></ul></dd>
+                <dt th:if="${!#strings.isEmpty(card.photoUrl)}">Ссылка на фото</dt>
+                <dd th:if="${!#strings.isEmpty(card.photoUrl)}" th:text="${card.photoUrl}"></dd>
+            </dl>
+        </div>
+        <div class="form-actions">
+            <a class="button" th:href="@{/catalog}">К списку</a>
+            <a class="button primary" th:href="@{/catalog/{id}/edit(id=${card.id})}">Изменить</a>
+            <a th:if="${!card.published and !confirmDelete}" class="button danger"
+               th:href="@{/catalog/{id}(id=${card.id},confirmDelete=true)}">Удалить карточку</a>
+        </div>
+        <form th:if="${!card.published and confirmDelete}" class="panel details"
+              th:action="@{/catalog/{id}/delete(id=${card.id})}" method="post">
+            <h2>Удалить карточку?</h2>
+            <p>Карточка будет удалена из базы данных.</p>
+            <div class="form-actions">
+                <a class="button" th:href="@{/catalog/{id}(id=${card.id})}">Отмена</a>
+                <button type="submit" class="danger">Удалить</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

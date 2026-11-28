@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<title th:fragment="title(text)" th:text="${text} + ' - АвтоСтекло'">АвтоСтекло</title>
+<header class="topbar" th:fragment="topbar(admin)">
+    <a class="brand" th:href="@{/}" th:text="${admin} ? 'АвтоСтекло - Администрирование' : 'АвтоСтекло'">АвтоСтекло</a>
+    <div class="account">
+        <span th:if="${admin}">Администратор</span>
+        <form th:if="${admin}" th:action="@{/logout}" method="post">
+            <button type="submit" class="logout">Выйти</button>
+        </form>
+    </div>
+</header>
+<aside class="sidebar" th:fragment="sidebar">
+    <nav aria-label="Администрирование"><a class="current" th:href="@{/catalog}" aria-current="page">Каталог</a></nav>
+</aside>
+</html>

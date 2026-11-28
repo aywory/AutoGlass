@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Вход')}">Вход</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+</head>
+<body>
+<header th:replace="~{layout :: topbar(false)}"></header>
+<main class="standalone">
+    <form id="autoglass-login" class="panel login" th:action="@{/login}" method="post">
+        <h1>Вход в систему</h1>
+        <p class="error" th:if="${param.error}" role="alert">Неверный логин или пароль.</p>
+        <p class="notice" th:if="${param.logout}" role="status">Сеанс завершён.</p>
+        <label>Логин<input name="username" autocomplete="username" required></label>
+        <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Войти</button>
+    </form>
+</main>
+</body>
+</html>

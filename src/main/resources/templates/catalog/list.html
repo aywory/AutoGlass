@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Каталог автостёкол')}">Каталог</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+    <script th:src="@{/catalog.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: topbar(true)}"></header>
+<div class="admin">
+    <aside th:replace="~{layout :: sidebar}"></aside>
+    <main>
+        <div class="breadcrumbs">Главная / Каталог</div>
+        <h1>Каталог автостёкол</h1>
+        <p th:if="${message}" class="notice" role="status" th:text="${message}"></p>
+        <div class="toolbar">
+            <form th:action="@{/catalog}" method="get" class="search">
+                <label for="query" class="sr-only">Поиск по еврокоду или наименованию</label>
+                <input id="query" name="q" type="search" placeholder="Поиск по еврокоду или наименованию" th:value="${query}">
+                <button type="submit">Найти</button>
+            </form>
+            <a class="button primary" th:href="@{/catalog/new}">Добавить стекло</a>
+        </div>
+        <div class="table-frame">
+            <table>
+                <thead><tr>
+                    <th scope="col">Еврокод</th><th scope="col">Наименование</th>
+                    <th scope="col">Тип стекла</th><th scope="col">Цена, ₽</th>
+                    <th scope="col">Статус</th><th scope="col">Действия</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="card : ${cards}" th:attr="data-card-id=${card.id}">
+                    <td th:text="${card.euroCode}"></td>
+                    <td><a class="card-link" th:href="@{/catalog/{id}(id=${card.id})}" th:text="${card.name}"></a></td>
+                    <td th:text="${card.glassType}"></td>
+                    <td class="price" th:text="${#numbers.formatDecimal(card.price,1,'WHITESPACE',2,'COMMA')}"></td>
+                    <td><span class="status" th:classappend="${card.published} ? ' online' : ''"
+                              th:text="${card.published} ? 'Опубликована' : 'Не опубликована'"></span></td>
+                    <td class="actions">
+                        <a class="button small" th:href="@{/catalog/{id}/edit(id=${card.id})}">Изменить</a>
+                        <form th:if="${card.published}" th:action="@{/catalog/{id}/hide(id=${card.id})}" method="post">
+                            <button type="button" class="small danger" data-hide>Скрыть</button>
+                        </form>
+                        <form th:unless="${card.published}" th:action="@{/catalog/{id}/publish(id=${card.id})}" method="post">
+                            <button type="submit" class="small publish">Опубликовать</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(cards)}"><td colspan="6">Карточки не найдены.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" th:text="'Показано карточек: ' + ${#lists.size(cards)}">Показано карточек</p>
+        <dialog id="hide-dialog" aria-labelledby="hide-title">
+            <form method="dialog">
+                <h2 id="hide-title">Скрыть карточку?</h2>
+                <p>Карточка будет снята с публикации и останется в базе данных.</p>
+                <div class="form-actions">
+                    <button value="cancel" autofocus>Отмена</button>
+                    <button value="hide" class="danger">Скрыть</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+</div>
+</body>
+</html>

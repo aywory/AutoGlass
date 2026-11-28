@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Главная')}">Главная</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+</head>
+<body>
+<header th:replace="~{layout :: topbar(false)}"></header>
+<main class="standalone">
+    <h1>АвтоСтекло</h1>
+    <a class="button primary" th:href="@{/catalog}">Открыть каталог администратора</a>
+    <form  th:action="@{/logout}" method="post" class="logout-form">
+        <button>Завершить сеанс</button>
+    </form>
+</main>
+</body>
+</html>

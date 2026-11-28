@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Карточка автостекла')}">Карточка</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+    <script th:src="@{/catalog.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{layout :: topbar(true)}"></header>
+<div class="admin">
+    <aside th:replace="~{layout :: sidebar}"></aside>
+    <main>
+        <div class="breadcrumbs"><a th:href="@{/catalog}">Каталог</a> / Карточка</div>
+        <h1 th:text="${existing == null} ? 'Новая карточка стекла' : 'Редактирование карточки ' + ${existing.euroCode}">Карточка</h1>
+        <form th:object="${form}" th:action="${existing == null} ? @{/catalog} : @{/catalog/{id}(id=${existing.id})}" method="post" novalidate>
+            <section th:if="${#fields.hasAnyErrors()}" class="errors" role="alert" aria-label="Ошибки проверки">
+                <strong>Карточка не сохранена. Исправьте ошибки</strong>
+                <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+            </section>
+            <div class="form-grid">
+                <div class="panel fields">
+                    <label class="wide">Наименование *
+                        <input th:field="*{name}" th:errorclass="invalid" maxlength="180" required placeholder="Например, лобовое стекло Toyota Camry">
+                        <span class="error" th:errors="*{name}"></span>
+                    </label>
+                    <label>Еврокод *
+                        <input th:field="*{euroCode}" th:errorclass="invalid" maxlength="40" required placeholder="Например, 8013AGNS">
+                        <span class="error" th:errors="*{euroCode}"></span>
+                    </label>
+                    <label>Поставщик *
+                        <select th:field="*{supplierId}" th:errorclass="invalid" required>
+                            <option value="">Выберите поставщика</option>
+                            <option th:each="supplier : ${references.suppliers}" th:value="${supplier.id}" th:text="${supplier.label}"></option>
+                        </select>
+                        <span class="error" th:errors="*{supplierId}"></span>
+                    </label>
+                    <label>Производитель
+                        <input th:field="*{manufacturer}" th:errorclass="invalid" maxlength="100" placeholder="Например, Pilkington">
+                        <span class="error" th:errors="*{manufacturer}"></span>
+                    </label>
+                    <label>Тип стекла
+                        <input th:field="*{glassType}" th:errorclass="invalid" maxlength="80" list="glass-types">
+                        <datalist id="glass-types"><option value="Многослойное"><option value="Закалённое"></datalist>
+                        <span class="error" th:errors="*{glassType}"></span>
+                    </label>
+                    <label>Расположение
+                        <input th:field="*{location}" th:errorclass="invalid" maxlength="100" list="glass-locations">
+                        <datalist id="glass-locations"><option value="Лобовое"><option value="Заднее"><option value="Боковое"></datalist>
+                        <span class="error" th:errors="*{location}"></span>
+                    </label>
+                    <label>Комплектация
+                        <input th:field="*{configuration}" th:errorclass="invalid" maxlength="300" placeholder="Например, обогрев">
+                        <span class="error" th:errors="*{configuration}"></span>
+                    </label>
+                    <label>Цена, ₽ *
+                        <input th:field="*{price}" th:errorclass="invalid" type="number" step="0.01" min="0.01" required placeholder="12400.00">
+                        <span class="error" th:errors="*{price}"></span>
+                    </label>
+                    <label>Ссылка на фото
+                        <input th:field="*{photoUrl}" th:errorclass="invalid" maxlength="500" placeholder="https://">
+                        <span class="error" th:errors="*{photoUrl}"></span>
+                    </label>
+                </div>
+                <fieldset class="panel models" th:classappend="${#fields.hasErrors('modelIds')} ? ' invalid' : ''">
+                    <legend>Совместимые модели *</legend>
+                    <label for="model-query" class="sr-only">Поиск по марке или модели</label>
+                    <input id="model-query" type="search" placeholder="Поиск по марке или модели">
+                    <div class="model-list" id="model-list">
+                        <label th:each="option : ${references.models}" class="model">
+                            <input type="checkbox" th:field="*{modelIds}" th:value="${option.id}">
+                            <span th:text="${option.label}"></span>
+                        </label>
+                    </div>
+                    <p class="muted" id="model-count" aria-live="polite"></p>
+                    <p class="error" th:errors="*{modelIds}"></p>
+                </fieldset>
+            </div>
+            <div class="form-actions">
+                <a class="button" th:href="@{/catalog}">Отмена</a>
+                <button type="submit" class="primary">Сохранить</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

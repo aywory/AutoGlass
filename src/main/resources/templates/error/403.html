@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Доступ запрещён')}">Доступ запрещён</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+</head>
+<body>
+<header th:replace="~{layout :: topbar(false)}"></header>
+<main class="standalone">
+    <div class="error-code" aria-hidden="true">403</div>
+    <h1>Доступ запрещён</h1>
+    <p>У вашей учётной записи нет прав на редактирование каталога.</p>
+    <a class="button primary" th:href="@{/}">Вернуться на главную</a>
+</main>
+</body>
+</html>
