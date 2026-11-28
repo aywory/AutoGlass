@@ -8,8 +8,8 @@ import org.springframework.data.repository.query.Param;
 import ru.dontu.autoglass.model.GlassCard;
 
 public interface GlassRepository extends JpaRepository<GlassCard, Long> {
-    List<GlassCard> findByNameContainingIgnoreCaseOrEuroCodeContainingIgnoreCaseOrderById(
-        String name, String euroCode);
+    <T> List<T> findByNameContainingIgnoreCaseOrEuroCodeContainingIgnoreCaseOrderById(
+        String name, String euroCode, Class<T> resultType);
 
     Optional<GlassCard> findByEuroCode(String euroCode);
 

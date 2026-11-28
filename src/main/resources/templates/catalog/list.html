@@ -20,7 +20,10 @@
                 <input id="query" name="q" type="search" placeholder="Поиск по еврокоду или наименованию" th:value="${query}">
                 <button type="submit">Найти</button>
             </form>
-            <a class="button primary" th:href="@{/catalog/new}">Добавить стекло</a>
+            <div class="toolbar-actions">
+                <a class="button" th:href="@{/catalog/report.xlsx(q=${query})}">Скачать Excel</a>
+                <a class="button primary" th:href="@{/catalog/new}">Добавить стекло</a>
+            </div>
         </div>
         <div class="table-frame">
             <table>
