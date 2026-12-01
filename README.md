@@ -28,11 +28,13 @@ Flyway применяет миграции из `src/main/resources/db/migration
 
 `master` хранит проверенную версию приложения. Изменения коммитятся в `dev`. Дополнительную ветку для задачи создают от `dev` и возвращают в неё после проверки. Проверенные изменения из `dev` сливают в `master`.
 
-Для ЛР6 роль `origin` выполняет соседняя папка `AutoGlass-origin.git`. Из папки ЛР6 можно создать вторую рабочую копию и получить изменения в `dev`:
+Репозиторий для совместной работы размещён на [GitHub](https://github.com/aywory/AutoGlass). Клонировать его можно из аккаунта с доступом:
 
 ```powershell
-git clone AutoGlass-origin.git AutoGlass-копия
-Set-Location AutoGlass-копия
+git clone https://github.com/aywory/AutoGlass.git
+Set-Location AutoGlass
 git switch dev
 git pull --ff-only
 ```
+
+Соседняя папка `AutoGlass-origin.git` служит локальной копией истории на компьютере, где выполнялась ЛР6.
