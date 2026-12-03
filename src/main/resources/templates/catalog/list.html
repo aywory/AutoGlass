@@ -14,6 +14,7 @@
         <div class="breadcrumbs">Главная / Каталог</div>
         <h1>Каталог автостёкол</h1>
         <p th:if="${message}" class="notice" role="status" th:text="${message}"></p>
+        <p th:if="${error}" class="errors" role="alert" th:text="${error}"></p>
         <div class="toolbar">
             <form th:action="@{/catalog}" method="get" class="search">
                 <label for="query" class="sr-only">Поиск по еврокоду или наименованию</label>
@@ -42,8 +43,13 @@
                               th:text="${card.published} ? 'Опубликована' : 'Не опубликована'"></span></td>
                     <td class="actions">
                         <a class="button small" th:href="@{/catalog/{id}/edit(id=${card.id})}">Изменить</a>
+                        <form th:unless="${card.published}" th:action="@{/catalog/{id}/delete(id=${card.id})}" method="post">
+                            <input type="hidden" name="fromList" value="true">
+                            <input type="hidden" name="q" th:value="${query}">
+                            <button type="button" class="small danger" data-confirm="delete-dialog">Удалить</button>
+                        </form>
                         <form th:if="${card.published}" th:action="@{/catalog/{id}/hide(id=${card.id})}" method="post">
-                            <button type="button" class="small danger" data-hide>Скрыть</button>
+                            <button type="button" class="small danger" data-confirm="hide-dialog">Скрыть</button>
                         </form>
                         <form th:unless="${card.published}" th:action="@{/catalog/{id}/publish(id=${card.id})}" method="post">
                             <button type="submit" class="small publish">Опубликовать</button>
@@ -55,13 +61,23 @@
             </table>
         </div>
         <p class="muted" th:text="'Показано карточек: ' + ${#lists.size(cards)}">Показано карточек</p>
-        <dialog id="hide-dialog" aria-labelledby="hide-title">
+        <dialog id="hide-dialog" data-confirmation aria-labelledby="hide-title">
             <form method="dialog">
                 <h2 id="hide-title">Скрыть карточку?</h2>
                 <p>Карточка будет снята с публикации и останется в базе данных.</p>
                 <div class="form-actions">
                     <button value="cancel" autofocus>Отмена</button>
-                    <button value="hide" class="danger">Скрыть</button>
+                    <button value="confirm" class="danger">Скрыть</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="delete-dialog" data-confirmation aria-labelledby="delete-title" aria-describedby="delete-description">
+            <form method="dialog">
+                <h2 id="delete-title">Удалить карточку?</h2>
+                <p id="delete-description">Карточка будет удалена из базы данных.</p>
+                <div class="form-actions">
+                    <button value="cancel" autofocus>Отмена</button>
+                    <button value="confirm" class="danger">Удалить</button>
                 </div>
             </form>
         </dialog>
