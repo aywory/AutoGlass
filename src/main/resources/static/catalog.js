@@ -1,20 +1,19 @@
-const hideDialog = document.querySelector("#hide-dialog");
-if (hideDialog) {
+document.querySelectorAll("dialog[data-confirmation]").forEach(dialog => {
     let selectedForm = null;
-    document.querySelectorAll("[data-hide]").forEach(button => {
+    document.querySelectorAll(`[data-confirm="${dialog.id}"]`).forEach(button => {
         button.addEventListener("click", () => {
             selectedForm = button.form;
-            hideDialog.returnValue = "cancel";
-            hideDialog.showModal();
+            dialog.returnValue = "cancel";
+            dialog.showModal();
         });
     });
-    hideDialog.addEventListener("close", () => {
-        if (hideDialog.returnValue === "hide" && selectedForm) {
-            selectedForm.requestSubmit();
+    dialog.addEventListener("close", () => {
+        if (dialog.returnValue === "confirm") {
+            selectedForm?.requestSubmit();
         }
         selectedForm = null;
     });
-}
+});
 
 const modelSearch = document.querySelector("#model-query");
 if (modelSearch) {

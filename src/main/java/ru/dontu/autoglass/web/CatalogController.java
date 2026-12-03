@@ -112,7 +112,11 @@ public class CatalogController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable long id, RedirectAttributes redirect) {
+    public String delete(@PathVariable long id, @RequestParam(defaultValue = "false") boolean fromList,
+                         @RequestParam(defaultValue = "") String q, RedirectAttributes redirect) {
+        if (fromList && !q.isBlank()) {
+            redirect.addAttribute("q", q);
+        }
         try {
             service.delete(id);
         } catch (CatalogProblem problem) {
@@ -120,7 +124,7 @@ public class CatalogController {
                 throw problem;
             }
             redirect.addFlashAttribute("error", problem.getMessage());
-            return "redirect:/catalog/" + id;
+            return fromList ? "redirect:/catalog" : "redirect:/catalog/" + id;
         }
         redirect.addFlashAttribute("message", "Карточка удалена.");
         return "redirect:/catalog";
