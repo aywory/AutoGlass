@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="~{layout :: title('Отчёты')}">Отчёты</title>
+    <link rel="stylesheet" th:href="@{/catalog.css}">
+</head>
+<body>
+<header th:replace="~{layout :: topbar(true)}"></header>
+<div class="admin">
+    <aside th:replace="~{layout :: sidebar('reports')}"></aside>
+    <main>
+        <h1>Отчёты</h1>
+        <div class="report-list">
+            <section class="panel">
+                <h2>Перечень карточек автостёкол</h2>
+                <p>Еврокод, наименование, цена и статус каждой карточки.</p>
+                <a class="button" th:href="@{/catalog/report.xlsx}" aria-label="Скачать перечень карточек в Excel">Скачать Excel</a>
+            </section>
+            <section class="panel">
+                <h2>Ассортимент по поставщикам и типам</h2>
+                <p>Число карточек и средняя цена в каждой группе. Учитываются все статусы.</p>
+                <a class="button" th:href="@{/catalog/reports/assortment.xlsx}" aria-label="Скачать ассортимент в Excel">Скачать Excel</a>
+            </section>
+            <section class="panel">
+                <h2>Опубликованные карточки по маркам и моделям</h2>
+                <p>Количество опубликованных карточек для каждой марки и модели.</p>
+                <a class="button" th:href="@{/catalog/reports/published-models.xlsx}" aria-label="Скачать отчёт по моделям в Excel">Скачать Excel</a>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

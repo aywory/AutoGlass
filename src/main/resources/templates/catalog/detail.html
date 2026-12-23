@@ -4,11 +4,12 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:replace="~{layout :: title('Просмотр карточки')}">Просмотр</title>
     <link rel="stylesheet" th:href="@{/catalog.css}">
+    <script th:src="@{/catalog.js}" defer></script>
 </head>
 <body>
 <header th:replace="~{layout :: topbar(true)}"></header>
 <div class="admin">
-    <aside th:replace="~{layout :: sidebar}"></aside>
+    <aside th:replace="~{layout :: sidebar('catalog')}"></aside>
     <main>
         <div class="breadcrumbs"><a th:href="@{/catalog}">Каталог</a> / Просмотр</div>
         <h1 th:text="${card.name}">Автостекло</h1>
@@ -32,18 +33,21 @@
         <div class="form-actions">
             <a class="button" th:href="@{/catalog}">К списку</a>
             <a class="button primary" th:href="@{/catalog/{id}/edit(id=${card.id})}">Изменить</a>
-            <a th:if="${!card.published and !confirmDelete}" class="button danger"
-               th:href="@{/catalog/{id}(id=${card.id},confirmDelete=true)}">Удалить карточку</a>
+            <form th:if="${!card.published}" th:action="@{/catalog/{id}/delete(id=${card.id})}" method="post">
+                <button type="button" class="danger" data-confirm="delete-dialog">Удалить карточку</button>
+            </form>
         </div>
-        <form th:if="${!card.published and confirmDelete}" class="panel details"
-              th:action="@{/catalog/{id}/delete(id=${card.id})}" method="post">
-            <h2>Удалить карточку?</h2>
-            <p>Карточка будет удалена из базы данных.</p>
-            <div class="form-actions">
-                <a class="button" th:href="@{/catalog/{id}(id=${card.id})}">Отмена</a>
-                <button type="submit" class="danger">Удалить</button>
-            </div>
-        </form>
+        <dialog th:if="${!card.published}" id="delete-dialog" data-confirmation
+                aria-labelledby="delete-title" aria-describedby="delete-description">
+            <form method="dialog">
+                <h2 id="delete-title">Удалить карточку?</h2>
+                <p id="delete-description">Карточка и её связи с моделями автомобилей будут удалены.</p>
+                <div class="form-actions">
+                    <button value="cancel" autofocus>Отмена</button>
+                    <button value="confirm" class="danger">Удалить</button>
+                </div>
+            </form>
+        </dialog>
     </main>
 </div>
 </body>

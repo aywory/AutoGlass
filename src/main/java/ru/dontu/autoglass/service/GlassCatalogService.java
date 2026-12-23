@@ -15,12 +15,14 @@ import ru.dontu.autoglass.repository.*;
 public class GlassCatalogService {
     private final GlassRepository glasses;
     private final SupplierRepository suppliers;
+    private final GlassTypeRepository types;
     private final CarModelRepository models;
 
     public GlassCatalogService(GlassRepository glasses, SupplierRepository suppliers,
-                               CarModelRepository models) {
+                               GlassTypeRepository types, CarModelRepository models) {
         this.glasses = glasses;
         this.suppliers = suppliers;
+        this.types = types;
         this.models = models;
     }
 
@@ -45,6 +47,8 @@ public class GlassCatalogService {
         return new CatalogReferences(
             suppliers.findAll(Sort.by("name")).stream()
                 .map(s -> new CatalogReferences.Option(s.getId(), s.getName())).toList(),
+            types.findAll(Sort.by("name")).stream()
+                .map(t -> new CatalogReferences.Option(t.getId(), t.getName())).toList(),
             models.findAll(Sort.by("make", "model")).stream()
                 .map(m -> new CatalogReferences.Option(m.getId(), m.label())).toList());
     }
@@ -69,22 +73,11 @@ public class GlassCatalogService {
     @Transactional
     public void delete(long id) {
         GlassCard card = locked(id);
-        if (glasses.isInOrder(id)) {
-            throw referenced();
-        }
         if (card.isPublished()) {
             throw new CatalogProblem(HttpStatus.CONFLICT,
                 "Снимите карточку с публикации перед удалением.");
         }
-        try {
-            glasses.delete(card);
-            glasses.flush();
-        } catch (DataIntegrityViolationException e) {
-            if (hasConstraint(e, "fk_order_items_glass")) {
-                throw referenced();
-            }
-            throw e;
-        }
+        glasses.delete(card);
     }
 
     private GlassView save(GlassCard card, GlassForm form) {
@@ -102,6 +95,11 @@ public class GlassCatalogService {
             errors.put("supplierId", "Выберите поставщика из справочника.");
         }
 
+        GlassType type = types.findById(form.getGlassTypeId()).orElse(null);
+        if (type == null) {
+            errors.put("glassTypeId", "Выберите тип стекла из справочника.");
+        }
+
         Set<Long> ids = new LinkedHashSet<>(form.getModelIds());
         List<CarModel> fitment = models.findAllById(ids);
         if (fitment.size() != ids.size()) {
@@ -112,7 +110,7 @@ public class GlassCatalogService {
         }
 
         card.edit(euroCode, clean(form.getName()), clean(form.getManufacturer()),
-            clean(form.getGlassType()), clean(form.getLocation()), clean(form.getConfiguration()),
+            type, clean(form.getLocation()), clean(form.getConfiguration()),
             form.getPrice(), clean(form.getPhotoUrl()), supplier, new LinkedHashSet<>(fitment));
         try {
             return GlassView.from(glasses.saveAndFlush(card));
@@ -130,11 +128,6 @@ public class GlassCatalogService {
 
     private CatalogProblem missing() {
         return new CatalogProblem(HttpStatus.NOT_FOUND, "Карточка не найдена.");
-    }
-
-    private CatalogProblem referenced() {
-        return new CatalogProblem(HttpStatus.CONFLICT,
-            "Карточка связана с заказом. Удаление недоступно.");
     }
 
     private static String clean(String value) {

@@ -9,7 +9,7 @@
 <body>
 <header th:replace="~{layout :: topbar(true)}"></header>
 <div class="admin">
-    <aside th:replace="~{layout :: sidebar}"></aside>
+    <aside th:replace="~{layout :: sidebar('catalog')}"></aside>
     <main>
         <div class="breadcrumbs">Главная / Каталог</div>
         <h1>Каталог автостёкол</h1>
@@ -74,7 +74,7 @@
         <dialog id="delete-dialog" data-confirmation aria-labelledby="delete-title" aria-describedby="delete-description">
             <form method="dialog">
                 <h2 id="delete-title">Удалить карточку?</h2>
-                <p id="delete-description">Карточка будет удалена из базы данных.</p>
+                <p id="delete-description">Карточка и её связи с моделями автомобилей будут удалены.</p>
                 <div class="form-actions">
                     <button value="cancel" autofocus>Отмена</button>
                     <button value="confirm" class="danger">Удалить</button>

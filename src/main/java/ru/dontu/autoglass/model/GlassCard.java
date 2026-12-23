@@ -18,8 +18,6 @@ public class GlassCard {
     private String name;
     @Column(length = 100, nullable = false)
     private String manufacturer;
-    @Column(length = 80, nullable = false)
-    private String glassType;
     @Column(length = 100, nullable = false)
     private String location;
     @Column(length = 300, nullable = false)
@@ -34,6 +32,10 @@ public class GlassCard {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "glass_type_id")
+    private GlassType glassType;
+
     @ManyToMany
     @JoinTable(name = "glass_fitment",
         joinColumns = @JoinColumn(name = "glass_id"),
@@ -44,7 +46,7 @@ public class GlassCard {
     public String getEuroCode() { return euroCode; }
     public String getName() { return name; }
     public String getManufacturer() { return manufacturer; }
-    public String getGlassType() { return glassType; }
+    public GlassType getGlassType() { return glassType; }
     public String getLocation() { return location; }
     public String getConfiguration() { return configuration; }
     public BigDecimal getPrice() { return price; }
@@ -53,7 +55,7 @@ public class GlassCard {
     public Supplier getSupplier() { return supplier; }
     public Set<CarModel> getCompatibleModels() { return compatibleModels; }
 
-    public void edit(String euroCode, String name, String manufacturer, String glassType,
+    public void edit(String euroCode, String name, String manufacturer, GlassType glassType,
                      String location, String configuration, BigDecimal price, String photoUrl,
                      Supplier supplier, Set<CarModel> compatibleModels) {
         this.euroCode = euroCode;

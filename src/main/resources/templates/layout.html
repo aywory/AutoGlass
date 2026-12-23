@@ -10,7 +10,12 @@
         </form>
     </div>
 </header>
-<aside class="sidebar" th:fragment="sidebar">
-    <nav aria-label="Администрирование"><a class="current" th:href="@{/catalog}" aria-current="page">Каталог</a></nav>
+<aside class="sidebar" th:fragment="sidebar(section)">
+    <nav aria-label="Администрирование">
+        <a th:href="@{/catalog}" th:classappend="${section == 'catalog'} ? 'current'"
+           th:attr="aria-current=${section == 'catalog'} ? 'page' : null">Каталог</a>
+        <a th:href="@{/catalog/reports}" th:classappend="${section == 'reports'} ? 'current'"
+           th:attr="aria-current=${section == 'reports'} ? 'page' : null">Отчёты</a>
+    </nav>
 </aside>
 </html>
