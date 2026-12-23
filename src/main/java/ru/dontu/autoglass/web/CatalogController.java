@@ -1,13 +1,7 @@
 package ru.dontu.autoglass.web;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import jakarta.validation.Valid;
-import org.springframework.http.CacheControl;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,13 +12,10 @@ import ru.dontu.autoglass.service.*;
 @Controller
 @RequestMapping("/catalog")
 public class CatalogController {
-    private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private final GlassCatalogService service;
-    private final CatalogExcelReport excelReport;
 
-    public CatalogController(GlassCatalogService service, CatalogExcelReport excelReport) {
+    public CatalogController(GlassCatalogService service) {
         this.service = service;
-        this.excelReport = excelReport;
     }
 
     @GetMapping
@@ -34,18 +25,6 @@ public class CatalogController {
         return "catalog/list";
     }
 
-    @GetMapping(value = "/report.xlsx", produces = XLSX)
-    public ResponseEntity<byte[]> downloadReport(@RequestParam(defaultValue = "") String q) throws IOException {
-        byte[] bytes = excelReport.create(service.reportRows(q));
-        String attachment = ContentDisposition.attachment()
-            .filename("Перечень карточек автостёкол.xlsx", StandardCharsets.UTF_8)
-            .build().toString();
-        return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, attachment)
-            .cacheControl(CacheControl.noStore())
-            .body(bytes);
-    }
-
     @GetMapping("/new")
     public String add(Model model) {
         model.addAttribute("form", new GlassForm());
@@ -53,10 +32,8 @@ public class CatalogController {
     }
 
     @GetMapping("/{id}")
-    public String card(@PathVariable long id,
-                       @RequestParam(defaultValue = "false") boolean confirmDelete, Model model) {
+    public String card(@PathVariable long id, Model model) {
         model.addAttribute("card", service.find(id));
-        model.addAttribute("confirmDelete", confirmDelete);
         return "catalog/detail";
     }
 
@@ -112,8 +89,10 @@ public class CatalogController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable long id, @RequestParam(defaultValue = "false") boolean fromList,
-                         @RequestParam(defaultValue = "") String q, RedirectAttributes redirect) {
+    public String delete(@PathVariable long id,
+                         @RequestParam(defaultValue = "false") boolean fromList,
+                         @RequestParam(defaultValue = "") String q,
+                         RedirectAttributes redirect) {
         if (fromList && !q.isBlank()) {
             redirect.addAttribute("q", q);
         }

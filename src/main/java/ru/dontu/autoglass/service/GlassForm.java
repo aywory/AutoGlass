@@ -17,8 +17,9 @@ public class GlassForm {
     @Size(max = 100, message = "Укажите до 100 символов")
     private String manufacturer;
 
-    @Size(max = 80, message = "Укажите до 80 символов")
-    private String glassType;
+    @NotNull(message = "Выберите тип стекла")
+    @Positive(message = "Выберите тип стекла из справочника")
+    private Long glassTypeId;
 
     @Size(max = 100, message = "Укажите до 100 символов")
     private String location;
@@ -50,8 +51,8 @@ public class GlassForm {
     public String getManufacturer() { return manufacturer; }
     public void setManufacturer(String manufacturer) { this.manufacturer = manufacturer; }
 
-    public String getGlassType() { return glassType; }
-    public void setGlassType(String glassType) { this.glassType = glassType; }
+    public Long getGlassTypeId() { return glassTypeId; }
+    public void setGlassTypeId(Long glassTypeId) { this.glassTypeId = glassTypeId; }
 
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
@@ -76,7 +77,7 @@ public class GlassForm {
         form.euroCode = card.euroCode();
         form.name = card.name();
         form.manufacturer = card.manufacturer();
-        form.glassType = card.glassType();
+        form.glassTypeId = card.glassTypeId();
         form.location = card.location();
         form.configuration = card.configuration();
         form.price = card.price();

@@ -9,7 +9,7 @@
 <body>
 <header th:replace="~{layout :: topbar(true)}"></header>
 <div class="admin">
-    <aside th:replace="~{layout :: sidebar}"></aside>
+    <aside th:replace="~{layout :: sidebar('catalog')}"></aside>
     <main>
         <div class="breadcrumbs"><a th:href="@{/catalog}">Каталог</a> / Карточка</div>
         <h1 th:text="${existing == null} ? 'Новая карточка стекла' : 'Редактирование карточки ' + ${existing.euroCode}">Карточка</h1>
@@ -39,10 +39,12 @@
                         <input th:field="*{manufacturer}" th:errorclass="invalid" maxlength="100" placeholder="Например, Pilkington">
                         <span class="error" th:errors="*{manufacturer}"></span>
                     </label>
-                    <label>Тип стекла
-                        <input th:field="*{glassType}" th:errorclass="invalid" maxlength="80" list="glass-types">
-                        <datalist id="glass-types"><option value="Многослойное"><option value="Закалённое"></datalist>
-                        <span class="error" th:errors="*{glassType}"></span>
+                    <label>Тип стекла *
+                        <select th:field="*{glassTypeId}" th:errorclass="invalid" required>
+                            <option value="">Выберите тип стекла</option>
+                            <option th:each="option : ${references.types}" th:value="${option.id}" th:text="${option.label}"></option>
+                        </select>
+                        <span class="error" th:errors="*{glassTypeId}"></span>
                     </label>
                     <label>Расположение
                         <input th:field="*{location}" th:errorclass="invalid" maxlength="100" list="glass-locations">
